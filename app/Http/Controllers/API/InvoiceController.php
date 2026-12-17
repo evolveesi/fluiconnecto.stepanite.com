@@ -808,20 +808,20 @@ class InvoiceController extends Controller
  $taxblAmtExeeg = 0.0;
  $taxblAmtTot = 0.0;
 
- $taxRtA = 0.0;
- $taxRtB = 0.0;
- $taxRtC1 = 0.0;
- $taxRtC2 = 0.0;
- $taxRtC3 = 0.0;
- $taxRtD = 0.0;
- $taxRtRvat = 0.0;
- $taxRtE = 0.0;
- $taxRtF = 0.0;
- $taxRtIpl1 = 0.0;
- $taxRtIpl2 = 0.0;
- $taxRtTl = 0.0;
- $taxRtEcm = 0.0;
- $taxRtExeeg = 0.0;
+ $taxRtA = null;
+ $taxRtB = null;
+ $taxRtC1 = null;
+ $taxRtC2 = null;
+ $taxRtC3 = null;
+ $taxRtD = null;
+ $taxRtRvat = null;
+ $taxRtE = null;
+ $taxRtF = null;
+ $taxRtIpl1 = null;
+ $taxRtIpl2 = null;
+ $taxRtTl = null;
+ $taxRtEcm = null;
+ $taxRtExeeg = null;
  $taxRtTot = 0.0;
 
  $taxAmtA = 0.0;
@@ -875,7 +875,7 @@ class InvoiceController extends Controller
  $tlCatCd = $taxCategoryCd;
  $item_price = $detail['UnitPrice'] * $detail['QuantityShipped'];
 
- $taxRtTl = round($detail['TaxRate1']);
+ $taxRtTl = (float) $detail['TaxRate1'];
 
  // 100 * 100/(100+1.5)
  $taxableAmount = $item_price * 100 / (100 + $taxRtTl);
@@ -895,8 +895,8 @@ class InvoiceController extends Controller
 
  // 100 * 100 / 117.5
 
- $taxRtA = $detail['TaxRate2'];
- $taxRtTl = round($detail['TaxRate1']);
+ $taxRtA = (float) $detail['TaxRate2'];
+ $taxRtTl = (float) $detail['TaxRate1'];
 
  $taxableAmount = $item_price * 100 / (100 + ($taxRtA+$taxRtTl));
  $vatTaxblAmt = $taxableAmount;
@@ -923,8 +923,8 @@ class InvoiceController extends Controller
 
  // 100 * 100 / 117.5
 
- $taxRtA = round($detail['TaxRate1']);
- $taxRtTl = $detail['TaxRate2'];
+ $taxRtA = (float) $detail['TaxRate1'];
+ $taxRtTl = (float) $detail['TaxRate2'];
 
  $taxableAmount = $item_price * 100 / (100 + ($taxRtA+$taxRtTl));
  $vatTaxblAmt = $taxableAmount;
@@ -954,9 +954,9 @@ class InvoiceController extends Controller
  $vatCatCd = $taxCategoryCdVat;
  if($taxCategoryCd == 'ECM')
  {
- $taxRtEcm = round($detail['TaxRate1']);
+ $taxRtEcm = (float) $detail['TaxRate1'];
  // TaxBase2 * 100/105
- $taxRtA = $detail['TaxRate2'];
+ $taxRtA = (float) $detail['TaxRate2'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtA);
  // if($is_tax_exclusive)
  // {
@@ -985,9 +985,9 @@ class InvoiceController extends Controller
  }
  else
  {
- $taxRtExeeg = round($detail['TaxRate1']);
+ $taxRtExeeg = (float) $detail['TaxRate1'];
  // TaxBase2 * 100/105
- $taxRtA = $detail['TaxRate2'];
+ $taxRtA = (float) $detail['TaxRate2'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtA);
  $taxblAmtA += $vatTaxblAmt;
  $exciseTaxblAmt = $vatTaxblAmt * 100 / (100 + $taxRtExeeg);
@@ -1006,7 +1006,7 @@ class InvoiceController extends Controller
  $fCatCd = $taxCategoryCd;
  $item_price = $detail['UnitPrice'] * $detail['QuantityShipped'];
 
- $taxRtF = round($detail['TaxRate1']);
+ $taxRtF = (float) $detail['TaxRate1'];
  $fTaxblAmt = $item_price * 100 / (100 + $taxRtF);
  $fAmt = $item_price - $fTaxblAmt;
  if($is_tax_exclusive)
@@ -1027,7 +1027,7 @@ class InvoiceController extends Controller
 
  if($taxCategoryCd == 'IPL1')
  {
- $taxRtIpl1 = round($detail['TaxRate1']);
+ $taxRtIpl1 = (float) $detail['TaxRate1'];
  $iplTaxblAmt = $item_price * 100 / (100 + $taxRtIpl1);
  $iplAmt = $item_price - $iplTaxblAmt;
  if($is_tax_exclusive)
@@ -1042,7 +1042,7 @@ class InvoiceController extends Controller
  }
  else
  {
- $taxRtIpl2 = round($detail['TaxRate1']);
+ $taxRtIpl2 = (float) $detail['TaxRate1'];
  $iplTaxblAmt = $item_price * 100 / (100 + $taxRtIpl2);
  $iplAmt = $item_price - $iplTaxblAmt;
  if($is_tax_exclusive)
@@ -1067,7 +1067,7 @@ class InvoiceController extends Controller
 
  if($taxCategoryCd == 'A')
  {
- $taxRtA = round($detail['TaxRate1']);
+ $taxRtA = (float) $detail['TaxRate1'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtA);
  $vatAmt = $item_price - $vatTaxblAmt;
 
@@ -1092,7 +1092,7 @@ class InvoiceController extends Controller
  // $mtv_result = $mtv_response->json();
  // $item_price = $mtv_result['SalePrice'] * $detail['QuantityShipped'];
 
- $taxRtB = round($detail['TaxRate1']);
+ $taxRtB = (float) $detail['TaxRate1'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtB);
  $vatAmt = $item_price - $vatTaxblAmt;
  if($is_tax_exclusive)
@@ -1110,7 +1110,7 @@ class InvoiceController extends Controller
  }
  elseif($taxCategoryCd == 'C1')
  {
- $taxRtC1 =round($detail['TaxRate1']);
+ $taxRtC1 = (float) $detail['TaxRate1'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtC1);
  $vatAmt = $item_price - $vatTaxblAmt;
  if($is_tax_exclusive)
@@ -1131,7 +1131,7 @@ class InvoiceController extends Controller
  $zra_invoice_array["lpoNumber"] = $result['PurchaseOrderNumber'];
  }
 
- $taxRtC2 =round($detail['TaxRate1']);
+ $taxRtC2 = (float) $detail['TaxRate1'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtC2);
  $vatAmt = $item_price - $vatTaxblAmt;
  if($is_tax_exclusive)
@@ -1147,7 +1147,7 @@ class InvoiceController extends Controller
  }
  elseif($taxCategoryCd == 'C3')
  {
- $taxRtC3 =round($detail['TaxRate1']);
+ $taxRtC3 = (float) $detail['TaxRate1'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtC3);
  $vatAmt = $item_price - $vatTaxblAmt;
  if($is_tax_exclusive)
@@ -1163,7 +1163,7 @@ class InvoiceController extends Controller
  }
  elseif($taxCategoryCd == 'D')
  {
- $taxRtD =round($detail['TaxRate1']);
+ $taxRtD = (float) $detail['TaxRate1'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtD);
  $vatAmt = $item_price - $vatTaxblAmt;
  if($is_tax_exclusive)
@@ -1179,7 +1179,7 @@ class InvoiceController extends Controller
  }
  elseif($taxCategoryCd == 'RVAT')
  {
- $taxRtRvat =round($detail['TaxRate1']);
+ $taxRtRvat = (float) $detail['TaxRate1'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtRvat);
  $vatAmt = $item_price - $vatTaxblAmt;
  if($is_tax_exclusive)
@@ -1195,7 +1195,7 @@ class InvoiceController extends Controller
  }
  elseif($taxCategoryCd == 'E')
  {
- $taxRtE =round($detail['TaxRate1']);
+ $taxRtE = (float) $detail['TaxRate1'];
  $vatTaxblAmt = $item_price * 100 / (100 + $taxRtE);
  $vatAmt = $item_price - $vatTaxblAmt;
  if($is_tax_exclusive)
@@ -1301,6 +1301,7 @@ class InvoiceController extends Controller
 
  if($sageInvNum == 'IN00067336')
  {
+ $taxRtC1 = 0;
  $taxblAmtC1 = $taxblAmtA;
  $taxblAmtA = 0;
  }
@@ -1322,21 +1323,22 @@ class InvoiceController extends Controller
  $zra_invoice_array['taxblAmtExeeg'] = round($taxblAmtExeeg,4);
  $zra_invoice_array['taxblAmtTot'] = round($taxblAmtTot,4);
 
- //TODO we got to dynamically get these
- $zra_invoice_array['taxRtA'] = 16;//$taxRtA;
- $zra_invoice_array['taxRtB'] = 16;//$taxRtB;
- $zra_invoice_array['taxRtC1'] = 0;
- $zra_invoice_array['taxRtC2'] = 0;
- $zra_invoice_array['taxRtC3'] = 0;
- $zra_invoice_array['taxRtD'] = 0;
- $zra_invoice_array['taxRtRvat'] = 16;//$taxRtRvat;
- $zra_invoice_array['taxRtE'] = 0;
- $zra_invoice_array['taxRtF'] = 10;//$taxRtF;
- $zra_invoice_array['taxRtIpl1'] = 5;//$taxRtIpl1;
- $zra_invoice_array['taxRtIpl2'] = 0;
- $zra_invoice_array['taxRtTl'] = 1.5;//$taxRtTl;
- $zra_invoice_array['taxRtEcm'] = 5;//$taxRtEcm;
- $zra_invoice_array['taxRtExeeg'] = 3;//$taxRtExeeg;
+ $zra_invoice_array += array_filter([
+     'taxRtA' => $taxRtA,
+     'taxRtB' => $taxRtB,
+     'taxRtC1' => $taxRtC1,
+     'taxRtC2' => $taxRtC2,
+     'taxRtC3' => $taxRtC3,
+     'taxRtD' => $taxRtD,
+     'taxRtRvat' => $taxRtRvat,
+     'taxRtE' => $taxRtE,
+     'taxRtF' => $taxRtF,
+     'taxRtIpl1' => $taxRtIpl1,
+     'taxRtIpl2' => $taxRtIpl2,
+     'taxRtTl' => $taxRtTl,
+     'taxRtEcm' => $taxRtEcm,
+     'taxRtExeeg' => $taxRtExeeg,
+ ], static fn ($rate) => $rate !== null);
  $zra_invoice_array['taxRtTot'] = $taxRtTot;
 
  $zra_invoice_array['taxAmtA'] = round($taxAmtA,4);
@@ -1590,20 +1592,20 @@ class InvoiceController extends Controller
         $taxblAmtExeeg = 0.0;
         $taxblAmtTot = 0.0;
 
-        $taxRtA = 0.0;
-        $taxRtB = 0.0;
-        $taxRtC1 = 0.0;
-        $taxRtC2 = 0.0;
-        $taxRtC3 = 0.0;
-        $taxRtD = 0.0;
-        $taxRtRvat = 0.0;
-        $taxRtE = 0.0;
-        $taxRtF = 0.0;
-        $taxRtIpl1 = 0.0;
-        $taxRtIpl2 = 0.0;
-        $taxRtTl = 0.0;
-        $taxRtEcm = 0.0;
-        $taxRtExeeg = 0.0;
+        $taxRtA = null;
+        $taxRtB = null;
+        $taxRtC1 = null;
+        $taxRtC2 = null;
+        $taxRtC3 = null;
+        $taxRtD = null;
+        $taxRtRvat = null;
+        $taxRtE = null;
+        $taxRtF = null;
+        $taxRtIpl1 = null;
+        $taxRtIpl2 = null;
+        $taxRtTl = null;
+        $taxRtEcm = null;
+        $taxRtExeeg = null;
         $taxRtTot = 0.0;
 
         $taxAmtA = 0.0;
@@ -1657,7 +1659,7 @@ class InvoiceController extends Controller
                 $tlCatCd = $taxCategoryCd;
                 $item_price = $detail['UnitPrice'] * $detail['QuantityShipped'];
 
-                $taxRtTl = round($detail['TaxRate1']);
+                $taxRtTl = (float) $detail['TaxRate1'];
 
                 // 100 * 100/(100+1.5)
                 $taxableAmount = $item_price * 100 / (100 + $taxRtTl);
@@ -1677,8 +1679,8 @@ class InvoiceController extends Controller
 
                 // 100 * 100 / 117.5
 
-                $taxRtA = $detail['TaxRate2'];
-                $taxRtTl = round($detail['TaxRate1']);
+                $taxRtA = (float) $detail['TaxRate2'];
+                $taxRtTl = (float) $detail['TaxRate1'];
 
                 $taxableAmount = $item_price * 100 / (100 + ($taxRtA+$taxRtTl));
                 $vatTaxblAmt = $taxableAmount;
@@ -1705,8 +1707,8 @@ class InvoiceController extends Controller
 
                 // 100 * 100 / 117.5
 
-                $taxRtA = round($detail['TaxRate1']);
-                $taxRtTl = $detail['TaxRate2'];
+                $taxRtA = (float) $detail['TaxRate1'];
+                $taxRtTl = (float) $detail['TaxRate2'];
 
                 $taxableAmount = $item_price * 100 / (100 + ($taxRtA+$taxRtTl));
                 $vatTaxblAmt = $taxableAmount;
@@ -1736,9 +1738,9 @@ class InvoiceController extends Controller
                 $vatCatCd = $taxCategoryCdVat;
                 if($taxCategoryCd == 'ECM')
                 {
-                    $taxRtEcm = round($detail['TaxRate1']);
+                    $taxRtEcm = (float) $detail['TaxRate1'];
                     // TaxBase2 * 100/105
-                    $taxRtA = $detail['TaxRate2'];
+                    $taxRtA = (float) $detail['TaxRate2'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtA);
                     // if($is_tax_exclusive)
                     // {
@@ -1767,9 +1769,9 @@ class InvoiceController extends Controller
                 }
                 else
                 {
-                    $taxRtExeeg = round($detail['TaxRate1']);
+                    $taxRtExeeg = (float) $detail['TaxRate1'];
                     // TaxBase2 * 100/105
-                    $taxRtA = $detail['TaxRate2'];
+                    $taxRtA = (float) $detail['TaxRate2'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtA);
                     $taxblAmtA += $vatTaxblAmt;
                     $exciseTaxblAmt = $vatTaxblAmt * 100 / (100 + $taxRtExeeg);
@@ -1788,7 +1790,7 @@ class InvoiceController extends Controller
                 $fCatCd = $taxCategoryCd;
                 $item_price = $detail['UnitPrice'] * $detail['QuantityShipped'];
 
-                $taxRtF = round($detail['TaxRate1']);
+                $taxRtF = (float) $detail['TaxRate1'];
                 $fTaxblAmt = $item_price * 100 / (100 + $taxRtF);
                 $fAmt =  $item_price -  $fTaxblAmt;
                 if($is_tax_exclusive)
@@ -1809,7 +1811,7 @@ class InvoiceController extends Controller
 
                 if($taxCategoryCd == 'IPL1')
                 {
-                    $taxRtIpl1 = round($detail['TaxRate1']);
+                    $taxRtIpl1 = (float) $detail['TaxRate1'];
                     $iplTaxblAmt = $item_price * 100 / (100 + $taxRtIpl1);
                     $iplAmt = $item_price -  $iplTaxblAmt;
                     if($is_tax_exclusive)
@@ -1824,7 +1826,7 @@ class InvoiceController extends Controller
                 }
                 else
                 {
-                    $taxRtIpl2 =   round($detail['TaxRate1']);
+                    $taxRtIpl2 = (float) $detail['TaxRate1'];
                     $iplTaxblAmt = $item_price * 100 / (100 + $taxRtIpl2);
                     $iplAmt = $item_price -  $iplTaxblAmt;
                     if($is_tax_exclusive)
@@ -1849,7 +1851,7 @@ class InvoiceController extends Controller
 
                 if($taxCategoryCd == 'A')
                 {
-                    $taxRtA = round($detail['TaxRate1']);
+                    $taxRtA = (float) $detail['TaxRate1'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtA);
                     $vatAmt =  $item_price -  $vatTaxblAmt;
 
@@ -1874,7 +1876,7 @@ class InvoiceController extends Controller
                     // $mtv_result = $mtv_response->json();
                     // $item_price = $mtv_result['SalePrice'] * $detail['QuantityShipped'];
 
-                    $taxRtB = round($detail['TaxRate1']);
+                    $taxRtB = (float) $detail['TaxRate1'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtB);
                     $vatAmt =  $item_price -  $vatTaxblAmt;
                     if($is_tax_exclusive)
@@ -1892,7 +1894,7 @@ class InvoiceController extends Controller
                 }
                 elseif($taxCategoryCd == 'C1')
                 {
-                    $taxRtC1 =round($detail['TaxRate1']);
+                    $taxRtC1 = (float) $detail['TaxRate1'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtC1);
                     $vatAmt =  $item_price -  $vatTaxblAmt;
                     if($is_tax_exclusive)
@@ -1913,7 +1915,7 @@ class InvoiceController extends Controller
                         $zra_invoice_array["lpoNumber"] = $result['PurchaseOrderNumber'];
                     }
 
-                    $taxRtC2 =round($detail['TaxRate1']);
+                    $taxRtC2 = (float) $detail['TaxRate1'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtC2);
                     $vatAmt =  $item_price -  $vatTaxblAmt;
                     if($is_tax_exclusive)
@@ -1929,7 +1931,7 @@ class InvoiceController extends Controller
                 }
                 elseif($taxCategoryCd == 'C3')
                 {
-                    $taxRtC3 =round($detail['TaxRate1']);
+                    $taxRtC3 = (float) $detail['TaxRate1'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtC3);
                     $vatAmt =  $item_price -  $vatTaxblAmt;
                     if($is_tax_exclusive)
@@ -1945,7 +1947,7 @@ class InvoiceController extends Controller
                 }
                 elseif($taxCategoryCd == 'D')
                 {
-                    $taxRtD =round($detail['TaxRate1']);
+                    $taxRtD = (float) $detail['TaxRate1'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtD);
                     $vatAmt =  $item_price -  $vatTaxblAmt;
                     if($is_tax_exclusive)
@@ -1961,7 +1963,7 @@ class InvoiceController extends Controller
                 }
                 elseif($taxCategoryCd == 'RVAT')
                 {
-                    $taxRtRvat =round($detail['TaxRate1']);
+                    $taxRtRvat = (float) $detail['TaxRate1'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtRvat);
                     $vatAmt =  $item_price -  $vatTaxblAmt;
                     if($is_tax_exclusive)
@@ -1977,7 +1979,7 @@ class InvoiceController extends Controller
                 }
                 elseif($taxCategoryCd == 'E')
                 {
-                    $taxRtE =round($detail['TaxRate1']);
+                    $taxRtE = (float) $detail['TaxRate1'];
                     $vatTaxblAmt = $item_price * 100 / (100 + $taxRtE);
                     $vatAmt =  $item_price -  $vatTaxblAmt;
                     if($is_tax_exclusive)
@@ -2083,6 +2085,7 @@ class InvoiceController extends Controller
 
         if($sageInvNum == 'IN00067336')
         {
+            $taxRtC1 = 0;
             $taxblAmtC1 = $taxblAmtA;
             $taxblAmtA = 0;
         }
@@ -2104,21 +2107,22 @@ class InvoiceController extends Controller
         $zra_invoice_array['taxblAmtExeeg'] = round($taxblAmtExeeg,4);
         $zra_invoice_array['taxblAmtTot'] = round($taxblAmtTot,4);
 
-        //TODO we got to dynamically get these
-        $zra_invoice_array['taxRtA'] = 16;//$taxRtA;
-        $zra_invoice_array['taxRtB'] = 16;//$taxRtB;
-        $zra_invoice_array['taxRtC1'] = 0;
-        $zra_invoice_array['taxRtC2'] = 0;
-        $zra_invoice_array['taxRtC3'] = 0;
-        $zra_invoice_array['taxRtD'] = 0;
-        $zra_invoice_array['taxRtRvat'] = 16;//$taxRtRvat;
-        $zra_invoice_array['taxRtE'] = 0;
-        $zra_invoice_array['taxRtF'] = 10;//$taxRtF;
-        $zra_invoice_array['taxRtIpl1'] = 5;//$taxRtIpl1;
-        $zra_invoice_array['taxRtIpl2'] = 0;
-        $zra_invoice_array['taxRtTl'] = 1.5;//$taxRtTl;
-        $zra_invoice_array['taxRtEcm'] = 5;//$taxRtEcm;
-        $zra_invoice_array['taxRtExeeg'] = 3;//$taxRtExeeg;
+        $zra_invoice_array += array_filter([
+            'taxRtA' => $taxRtA,
+            'taxRtB' => $taxRtB,
+            'taxRtC1' => $taxRtC1,
+            'taxRtC2' => $taxRtC2,
+            'taxRtC3' => $taxRtC3,
+            'taxRtD' => $taxRtD,
+            'taxRtRvat' => $taxRtRvat,
+            'taxRtE' => $taxRtE,
+            'taxRtF' => $taxRtF,
+            'taxRtIpl1' => $taxRtIpl1,
+            'taxRtIpl2' => $taxRtIpl2,
+            'taxRtTl' => $taxRtTl,
+            'taxRtEcm' => $taxRtEcm,
+            'taxRtExeeg' => $taxRtExeeg,
+        ], static fn ($rate) => $rate !== null);
         $zra_invoice_array['taxRtTot'] = $taxRtTot;
 
         $zra_invoice_array['taxAmtA'] =  round($taxAmtA,4);
