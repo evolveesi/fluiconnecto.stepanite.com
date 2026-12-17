@@ -56,7 +56,7 @@ class InvoiceController extends Controller
             'InvoiceID' => $InvoiceID,
             'customerTPIN' => $buyerTPin
         ]);
-  
+
         $result = $response->json();
 
         if ($response->successful()) {
@@ -278,8 +278,8 @@ class InvoiceController extends Controller
         Log::info($response->json());
         $result = $response->json();
         $row = $result['value'][0];
-        
-      
+
+
             $InvoiceID = $row['InvoiceUniquifier'];
             $sales_invoice  = SalesInvoice::where('invoice_id',$InvoiceID)->get();
 
@@ -316,7 +316,7 @@ class InvoiceController extends Controller
                     Log::error($e);
                 }
             }
-        
+
 
         return 1;
     }
@@ -683,7 +683,7 @@ class InvoiceController extends Controller
 
  $lineItemCount = $isSplitInvoice ? count($invoiceDetails) : $result['NumberOfLinesInInvoice'];
  $sales_invoice = SalesInvoice::where('invoice_id',$salesInvoiceID)->get();
- 
+
  if(!count($sales_invoice)){
  $sales_invoice = new SalesInvoice();
  $sales_invoice->invoice_id = $salesInvoiceID;
@@ -867,7 +867,7 @@ class InvoiceController extends Controller
  $UnitPrice = $detail['UnitPrice'];
  $totAmt = $detail['DetailAmountDue'];
 
- 
+
 
 
  if(($taxCategoryCd == 'TL') and ($taxCategoryCdTL == ''))
@@ -1419,7 +1419,7 @@ class InvoiceController extends Controller
  {
  $sales_invoice->status = 'Interfaced';
  $sales_invoice->save();
- // StockItemController::interfaceStockItem($zra_stock_item_array); 
+ // StockItemController::interfaceStockItem($zra_stock_item_array);
  // StockItemController::interfaceStockItemNew($zra_stock_item_array);
  UpdateSalesInvoiceStocks::dispatch($zra_stock_item_array);
  }
@@ -1467,7 +1467,7 @@ class InvoiceController extends Controller
         //create a new sales_invoice in api DB
         $sageInvNum = $result['InvoiceNumber'];
         $sales_invoice  = SalesInvoice::where('invoice_id',$InvoiceID)->get();
-       
+
         if(!count($sales_invoice)){
             $sales_invoice  = new SalesInvoice();
             $sales_invoice->invoice_id = $InvoiceID;
@@ -1651,7 +1651,7 @@ class InvoiceController extends Controller
             $UnitPrice = $detail['UnitPrice'];
             $totAmt = $detail['DetailAmountDue'];
 
-            
+
 
 
             if(($taxCategoryCd == 'TL') and ($taxCategoryCdTL == ''))
@@ -2199,7 +2199,7 @@ class InvoiceController extends Controller
         {
             $sales_invoice->status = 'Interfaced';
             $sales_invoice->save();
-            // StockItemController::interfaceStockItem($zra_stock_item_array);            
+            // StockItemController::interfaceStockItem($zra_stock_item_array);
             // StockItemController::interfaceStockItemNew($zra_stock_item_array);
             UpdateSalesInvoiceStocks::dispatch($zra_stock_item_array);
         }
@@ -2221,7 +2221,7 @@ class InvoiceController extends Controller
 
         return response()->json($result);
     }
-    
+
     public static function retryInterfacingSale($zra_invoice_array,$zra_stock_item_array, $zra_base_url, $sales_invoice)
     {
         $zra_invoice_array["custTpin"] = null;
@@ -2287,9 +2287,9 @@ class InvoiceController extends Controller
                 Log::info('Item code after - '.$row['Value']);
                 return $row['Value'];
             }
-               
+
         }
-        
+
         return $itemCode;
     }
 
@@ -2317,7 +2317,7 @@ class InvoiceController extends Controller
             if($row["OptionalField"]== "UNSPSC")
                 return $row['Value'];
         }
-        
+
         $stock_arr = [
             'quantityOnhand'=>$quantityOnhand,
             'itemCode'=>$itemCode,
