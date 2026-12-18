@@ -5,15 +5,73 @@ namespace Tests\Feature;
 use App\Http\Controllers\API\InvoiceController;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Mockery;
 use Tests\TestCase;
 
 class InvoiceReinterfaceTest extends TestCase
 {
+    public static function retryFailures(): array
+    {
+        $timeoutMessage = 'An invoice service timed out or could not connect. Check the invoice status before retrying.';
+
+        return [
+            'license denied' => ['denied', 'Invoice could not be sent. Please check the license service and try again.'],
+            'license timeout' => ['license-timeout', $timeoutMessage],
+            'invoice timeout' => ['invoice-timeout', $timeoutMessage],
+            'no invoice response' => ['no-response', 'Failed to send invoice. HTTP 502.'],
+        ];
+    }
+
+    #[DataProvider('retryFailures')]
+    public function test_retry_preserves_license_check_and_handles_timeouts_without_resending(string $failure, string $message): void
+    {
+        Http::preventStrayRequests();
+        Http::fake(function ($request) use ($failure) {
+            $this->assertSame('https://licenses.stepanite.com/api/license', $request->url());
+            if ($failure === 'license-timeout') {
+                throw new ConnectionException('Operation timed out');
+            }
+            return Http::response($failure === 'denied' ? [] : [['status' => 1]]);
+        });
+        $controller = Mockery::mock(InvoiceController::class)->makePartial();
+        if (in_array($failure, ['denied', 'license-timeout'], true)) {
+            $controller->shouldNotReceive('sendInvoice');
+        } elseif ($failure === 'invoice-timeout') {
+            $controller->shouldReceive('sendInvoice')->once()->andThrow(new ConnectionException('Operation timed out'));
+        } else {
+            $controller->shouldReceive('sendInvoice')->once()->andReturnNull();
+        }
+
+        $this->assertSame('sqlite', config('database.default'));
+        $this->assertSame(':memory:', config('database.connections.sqlite.database'));
+        Schema::create('sales_invoices', function (Blueprint $table) {
+            $table->id();
+            $table->string('invoice_id');
+            $table->string('customerTPIN');
+            $table->string('resultCd');
+        });
+
+        try {
+            DB::table('sales_invoices')->insert([
+                'id' => 1, 'invoice_id' => '1234', 'customerTPIN' => '1234567890', 'resultCd' => '910',
+            ]);
+            $before = DB::table('sales_invoices')->find(1);
+            $response = $controller->reinterfaceInvoice(Request::create('/reinterface-invoice', 'POST', ['id' => 1]));
+
+            $this->assertSame(302, $response->getStatusCode());
+            $this->assertSame($message, session('error'));
+            $this->assertEquals($before, DB::table('sales_invoices')->find(1));
+        } finally {
+            Schema::dropIfExists('sales_invoices');
+        }
+    }
+
     public static function retryResponses(): array
     {
         return [
@@ -32,7 +90,11 @@ class InvoiceReinterfaceTest extends TestCase
     {
         config()->set('app.url', 'https://invoice.test');
         Http::preventStrayRequests();
-        Http::fake(['https://invoice.test/*' => Http::response($body, $status)]);
+        Http::fake(['https://licenses.stepanite.com/api/license' => Http::response([['status' => 1]])]);
+        $controller = Mockery::mock(InvoiceController::class)->makePartial();
+        $controller->shouldReceive('sendInvoice')->once()->withArgs(fn ($request) =>
+            $request->query('InvoiceID') === '1234' && $request->query('customerTPIN') === '1234567890'
+        )->andReturn(is_array($body) ? response()->json($body, $status) : response($body, $status));
 
         $this->assertSame('sqlite', config('database.default'));
         $this->assertSame(':memory:', config('database.connections.sqlite.database'));
@@ -48,7 +110,7 @@ class InvoiceReinterfaceTest extends TestCase
                 'id' => 1, 'invoice_id' => '1234', 'customerTPIN' => '1234567890', 'resultCd' => '910',
             ]);
             $before = DB::table('sales_invoices')->find(1);
-            $response = (new InvoiceController())->reinterfaceInvoice(
+            $response = $controller->reinterfaceInvoice(
                 Request::create('/reinterface-invoice', 'POST', ['id' => 1])
             );
 
@@ -61,18 +123,20 @@ class InvoiceReinterfaceTest extends TestCase
         }
     }
 
-    public function test_retry_uses_cached_app_url_and_saves_rejected_invoice_result(): void
+    public function test_retry_sends_locally_without_app_url_and_saves_rejected_invoice_result(): void
     {
-        // Cached configuration remains available when the environment value is absent.
-        config()->set('app.url', 'https://invoice.test/billing/');
+        config()->set('app.url', '');
         Http::preventStrayRequests();
-        Http::fake([
-            'https://invoice.test/billing/api/send-invoice*' => Http::response([
+        Http::fake(['https://licenses.stepanite.com/api/license' => Http::response([['status' => 1]])]);
+        $controller = Mockery::mock(InvoiceController::class)->makePartial();
+        $controller->shouldReceive('sendInvoice')->once()->withArgs(fn ($request) =>
+            $request->method() === 'GET' && $request->query('InvoiceID') === '1234'
+            && $request->query('customerTPIN') === '1234567890'
+        )->andReturn(response()->json([
                 'resultCd' => '910',
                 'resultMsg' => str_repeat('Rejected ', 40),
                 'resultDt' => '20261218140000',
-            ]),
-        ]);
+            ]));
 
         $this->assertSame('sqlite', config('database.default'));
         $this->assertSame(':memory:', config('database.connections.sqlite.database'));
@@ -94,17 +158,14 @@ class InvoiceReinterfaceTest extends TestCase
                 'id' => 1, 'invoice_id' => '1234', 'customerTPIN' => '1234567890',
             ]);
 
-            $response = (new InvoiceController())->reinterfaceInvoice(
+            $response = $controller->reinterfaceInvoice(
                 Request::create('/reinterface-invoice', 'POST', ['id' => 1])
             );
 
             $this->assertSame(302, $response->getStatusCode());
             $this->assertSame(str_repeat('Rejected ', 40), session('status'));
             Http::assertSentCount(1);
-            Http::assertSent(fn ($request) => $request->method() === 'GET'
-                && str_starts_with($request->url(), 'https://invoice.test/billing/api/send-invoice?')
-                && $request['InvoiceID'] === '1234'
-                && $request['customerTPIN'] === '1234567890');
+            Http::assertSent(fn ($request) => $request->url() === 'https://licenses.stepanite.com/api/license');
             $invoice = DB::table('sales_invoices')->find(1);
             $this->assertSame('910', $invoice->resultCd);
             $this->assertSame(substr(str_repeat('Rejected ', 40), 0, 250), $invoice->resultMsg);

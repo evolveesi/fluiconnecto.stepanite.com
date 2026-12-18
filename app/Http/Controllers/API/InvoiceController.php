@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Core\ConfigController;
+use App\Http\Middleware\CheckApiResponse;
 use App\Invoice;
 use App\Settings;
 use Illuminate\Http\Request;
@@ -53,22 +54,36 @@ class InvoiceController extends Controller
         $buyerTPin = $sales_invoice->customerTPIN;
         $InvoiceID = $sales_invoice->invoice_id;
 
-        $response = Http::get(rtrim(config('app.url'), '/') . "/api/send-invoice", [
+        $invoiceRequest = Request::create('/api/send-invoice', 'GET', [
             'InvoiceID' => $InvoiceID,
             'customerTPIN' => $buyerTPin
         ]);
 
-        $result = $response->json();
+        try {
+            $response = app(CheckApiResponse::class)->handle(
+                $invoiceRequest,
+                fn (Request $invoiceRequest) => $this->sendInvoice($invoiceRequest)
+            );
+        } catch (ConnectionException $exception) {
+            Log::warning('Invoice retry could not reach a downstream service', ['invoice_id' => $InvoiceID]);
 
-        if (!$response->successful()) {
-            return redirect()->back()->with('error', 'Failed to send invoice. HTTP ' . $response->status() . '.');
+            return redirect()->back()->with('error',
+                'An invoice service timed out or could not connect. Check the invoice status before retrying.');
+        }
+
+        $status = $response?->getStatusCode() ?? 502;
+        $result = $response ? json_decode($response->getContent(), true) : null;
+        $successful = $status >= 200 && $status < 300;
+
+        if (!$successful) {
+            return redirect()->back()->with('error', 'Failed to send invoice. HTTP ' . $status . '.');
         }
 
         if (!is_array($result) || !isset($result['resultCd'], $result['resultMsg'])
             || !is_string($result['resultCd']) || !is_string($result['resultMsg'])) {
             Log::warning('Invoice retry received an unexpected response', [
                 'invoice_id' => $InvoiceID,
-                'status' => $response->status(),
+                'status' => $status,
             ]);
             $message = is_array($result) && ($result['success'] ?? null) === false
                 ? 'Invoice could not be sent. Please check the license service and try again.'
@@ -77,7 +92,7 @@ class InvoiceController extends Controller
             return redirect()->back()->with('error', $message);
         }
 
-        if ($response->successful()) {
+        if ($successful) {
             $sales_invoice  = SalesInvoice::where('invoice_id',$InvoiceID)->get();
             if((count($sales_invoice)) and ($result['resultCd'] != '000'))
             {
