@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\OfflineTransaction;
 use App\SalesInvoice;
+use App\Support\InvoiceItemName;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Exception;
 use Illuminate\Support\Facades\App;
@@ -1238,7 +1239,7 @@ class InvoiceController extends Controller
  ++$itemNumber;
 
  if($sageInvNum == 'IN00067336') $vatCatCd = 'C1';
- $Description = preg_replace('/[^a-zA-Z0-9 ]/', '', $detail['Description']);
+ $Description = InvoiceItemName::fromDetail($detail, $itemNumber);
 
  $invoiceItem = [
  "itemSeq" => $itemNumber,
@@ -1282,7 +1283,7 @@ class InvoiceController extends Controller
  ];
  $zra_invoice_array['itemList'][] = $invoiceItem;
 
- $Description = preg_replace('/[^a-zA-Z0-9 ]/', '', $detail['Description']);
+ $Description = InvoiceItemName::fromDetail($detail, $itemNumber);
 
  $stock_itemS = [
  "itemSeq"=> $itemNumber,
@@ -2022,7 +2023,7 @@ class InvoiceController extends Controller
             ++$itemNumber;
 
             if($sageInvNum == 'IN00067336') $vatCatCd = 'C1';
-            $Description = preg_replace('/[^a-zA-Z0-9 ]/', '', $detail['Description']);
+            $Description = InvoiceItemName::fromDetail($detail, $itemNumber);
 
             $invoiceItem = [
                     "itemSeq" => $itemNumber,
@@ -2066,7 +2067,7 @@ class InvoiceController extends Controller
             ];
             $zra_invoice_array['itemList'][] = $invoiceItem;
 
-            $Description = preg_replace('/[^a-zA-Z0-9 ]/', '', $detail['Description']);
+            $Description = InvoiceItemName::fromDetail($detail, $itemNumber);
 
             $stock_itemS = [
                 "itemSeq"=> $itemNumber,
