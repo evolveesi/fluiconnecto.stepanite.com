@@ -183,9 +183,9 @@ class InvoiceController extends Controller
             ], 422);
         }
 
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         $sales_invoice  = SalesInvoice::where('invoice_id',$InvoiceID)->get();
 
@@ -282,9 +282,9 @@ class InvoiceController extends Controller
     public function checkSageUninterfacedInvoice($InvoiceNumberAPI)
     {
         // GET /sage300webapi/v1.0/OEINV/Invoices?$filter=DocDate eq {today}
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         $filter = '?$filter = InvoiceNumber eq '.$InvoiceNumberAPI;
 
@@ -346,9 +346,9 @@ class InvoiceController extends Controller
         {
             $sales_invoice = $sales_invoice[0];
         }
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
         $InvoiceID = $sales_invoice->invoice_id;
         $response =Http::withBasicAuth($sageUser, $sagePwd)->timeout(3600)->get("$sage_base_url/OE/OEInvoices($InvoiceID)");
         $result = $response->json();
@@ -523,9 +523,9 @@ class InvoiceController extends Controller
             ], 422);
         }
 
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         $sageInvoiceNumber = str_replace("'", "''", $invoiceNumber);
 
@@ -663,9 +663,9 @@ class InvoiceController extends Controller
  $zra_base_url = $settings->baseUrl;
  $is_tax_exclusive = $settings->is_tax_exclusive;
 
- $sage_base_url = env('SAGE_URL');
- $sageUser = env('SAGE_USER');
- $sagePwd = env('SAGE_PASSWORD');
+ $sage_base_url = config('services.sage.url');
+ $sageUser = config('services.sage.user');
+ $sagePwd = config('services.sage.password');
  $InvoiceID = $request->query("InvoiceID");
  $customerTPIN = $request->query("customerTPIN");
  Log::info($request);
@@ -1467,9 +1467,9 @@ class InvoiceController extends Controller
         $zra_base_url = $settings->baseUrl;
         $is_tax_exclusive = $settings->is_tax_exclusive;
 
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
         $InvoiceID = $request->query("InvoiceID");
         $customerTPIN = $request->query("customerTPIN");
         Log::info($request);
@@ -2278,9 +2278,9 @@ class InvoiceController extends Controller
         ini_set('max_execution_time', 3600); // 3600 seconds = 60 minutes
         set_time_limit(3600);
 
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         // $response =Http::withBasicAuth($sageUser, $sagePwd)->timeout(3600)->get("$sage_base_url/IC/ICItems('$itemCode')");
         $filter = '$filter';
@@ -2309,9 +2309,9 @@ class InvoiceController extends Controller
 
     public static function getItemUNCodeAndQuantity($itemCode)
     {
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         $filter = '$filter';
 

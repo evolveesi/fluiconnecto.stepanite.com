@@ -95,9 +95,9 @@ class StockItemController extends Controller
 
 
     public function fetchRawMaterials($itemNo, $qty,$transType,$transRef,$transDate,$typer){
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         $response =Http::withBasicAuth($sageUser, $sagePwd)->timeout(360)->get("$sage_base_url/IC/ICBillsOfMaterial(UnformattedItemNumber='$itemNo',BOMNumber='$transRef')");
         $result = $response->json();
@@ -135,9 +135,9 @@ class StockItemController extends Controller
         Log::debug('Stock Item Adjustment for Item with No.:'.$itemID);
 
 
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
         $filter = '$filter';
         $response =Http::withBasicAuth($sageUser, $sagePwd)->timeout(360)->get("$sage_base_url/IC/ICItems?$filter=ItemNumber eq '$itemID'");
         $result = $response->json();
@@ -241,9 +241,9 @@ class StockItemController extends Controller
 
     public function interfaceStockAdjustment(Request $request)
     {
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         $sequenceNumber = $request->query('sequenceNumber');
         Log::info('the sequence number '.$sequenceNumber);
@@ -359,9 +359,9 @@ class StockItemController extends Controller
         Log::info('****Interfacing stock master*****');
         $settings = Settings::find(1);
         $baseUrl = $settings->baseUrl;
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         $request_data = [
             "tpin" => $settings->tinNumber,
@@ -405,9 +405,9 @@ class StockItemController extends Controller
         Log::info('****Interfacing stock master*****');
         $settings = Settings::find(1);
         $baseUrl = $settings->baseUrl;
-        $sage_base_url = env('SAGE_URL');
-        $sageUser = env('SAGE_USER');
-        $sagePwd = env('SAGE_PASSWORD');
+        $sage_base_url = config('services.sage.url');
+        $sageUser = config('services.sage.user');
+        $sagePwd = config('services.sage.password');
 
         $request_data = [
             "tpin" => $settings->tinNumber,
