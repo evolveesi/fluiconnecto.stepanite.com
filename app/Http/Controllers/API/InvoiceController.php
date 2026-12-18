@@ -52,7 +52,7 @@ class InvoiceController extends Controller
         $buyerTPin = $sales_invoice->customerTPIN;
         $InvoiceID = $sales_invoice->invoice_id;
 
-        $response = Http::get(env('APP_URL') . "/api/send-invoice", [
+        $response = Http::get(rtrim(config('app.url'), '/') . "/api/send-invoice", [
             'InvoiceID' => $InvoiceID,
             'customerTPIN' => $buyerTPin
         ]);
@@ -239,7 +239,7 @@ class InvoiceController extends Controller
 
             try
             {
-                $response = Http::get(env('APP_URL') . "/api/send-invoice", [
+                $response = Http::get(rtrim(config('app.url'), '/') . "/api/send-invoice", [
                     'InvoiceID' => $InvoiceID,
                     'customerTPIN' => $customerTPIN
                 ]);
@@ -306,7 +306,7 @@ class InvoiceController extends Controller
 
                 try
                 {
-                    $response = Http::get(env('APP_URL') . "/api/send-invoice", [
+                    $response = Http::get(rtrim(config('app.url'), '/') . "/api/send-invoice", [
                         'InvoiceID' => $InvoiceID,
                         'customerTPIN' => $customerTPIN
                     ]);
