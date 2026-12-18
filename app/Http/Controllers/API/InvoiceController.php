@@ -59,6 +59,23 @@ class InvoiceController extends Controller
 
         $result = $response->json();
 
+        if (!$response->successful()) {
+            return redirect()->back()->with('error', 'Failed to send invoice. HTTP ' . $response->status() . '.');
+        }
+
+        if (!is_array($result) || !isset($result['resultCd'], $result['resultMsg'])
+            || !is_string($result['resultCd']) || !is_string($result['resultMsg'])) {
+            Log::warning('Invoice retry received an unexpected response', [
+                'invoice_id' => $InvoiceID,
+                'status' => $response->status(),
+            ]);
+            $message = is_array($result) && ($result['success'] ?? null) === false
+                ? 'Invoice could not be sent. Please check the license service and try again.'
+                : 'Invoice service returned an unexpected response. Please try again later.';
+
+            return redirect()->back()->with('error', $message);
+        }
+
         if ($response->successful()) {
             $sales_invoice  = SalesInvoice::where('invoice_id',$InvoiceID)->get();
             if((count($sales_invoice)) and ($result['resultCd'] != '000'))
@@ -72,9 +89,6 @@ class InvoiceController extends Controller
             }
             $msg = $result['resultMsg'];
             return redirect()->back()->with('status', $msg);
-        } else {
-            $msg =  response()->json(['error' => 'Failed to send invoice'], $response->status());
-            return redirect()->back()->with('error', $msg);
         }
 
     }

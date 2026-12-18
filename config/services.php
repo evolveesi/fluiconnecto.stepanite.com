@@ -37,4 +37,8 @@ return [
         'timeout' => (int) env('SAGE_REQUEST_TIMEOUT', 300),
     ],
 
+    'license' => [
+        'tpin' => env('TPIN'),
+    ],
+
 ];

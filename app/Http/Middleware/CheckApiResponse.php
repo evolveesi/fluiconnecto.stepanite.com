@@ -15,7 +15,7 @@ class CheckApiResponse
     public function handle($request, Closure $next){
         // Make the API request
         $response = Http::post('https://licenses.stepanite.com/api/license',[
-            'tpin'=>env('TPIN')
+            'tpin'=>config('services.license.tpin')
         ]);
         Log::info("----checking license server ----");
         Log::info($response);
